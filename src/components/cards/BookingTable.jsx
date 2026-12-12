@@ -3,7 +3,7 @@ import StatusBadge from '../common/StatusBadge'
 import { CATEGORIES } from '../../data/categories'
 import { icons } from '../../utils/iconMap'
 
-const BookingTable = ({ bookings, getService, getProvider, actionsFor, empty }) => {
+const BookingTable = ({ bookings, getService, getProvider, actionsFor, empty, tableClassName = '' }) => {
   const rows = Array.isArray(bookings) ? bookings : []
   if (!rows.length) {
     return empty || <div className="text-muted text-center py-5">No bookings.</div>
@@ -11,7 +11,7 @@ const BookingTable = ({ bookings, getService, getProvider, actionsFor, empty }) 
   return (
     <>
       <div className="table-responsive card card-plain p-0 overflow-hidden">
-        <table className="table table-hover mb-0">
+        <table className={`table table-hover mb-0 ${tableClassName}`}>
           <thead>
             <tr>
               <th>Booking</th>

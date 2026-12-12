@@ -3,15 +3,16 @@ import { Link } from 'react-router-dom'
 import {
   FaUsers, FaToolbox, FaUserClock, FaClipboardList, FaCheckCircle, FaMoneyBillWave,
   FaBuilding, FaStar, FaShieldAlt, FaCheck, FaTimes, FaArrowRight, FaChartLine,
+  FaComments, FaChartBar,
 } from 'react-icons/fa'
 import { selectAllUsers, setVerification } from '../../features/users/userSlice'
 import { selectBookings, selectActiveCount, selectCompletedCount, selectPendingCount } from '../../features/bookings/bookingSlice'
 import { selectPayments } from '../../features/payments/paymentSlice'
 import { selectReviews } from '../../features/reviews/reviewSlice'
+import { selectCurrentUser } from '../../features/auth/authSlice'
 import { useCatalog } from '../../hooks/useCatalog'
 import { toast } from '../../features/ui/uiSlice'
 import StatDropdown from '../../components/common/StatDropdown'
-import PageHeader from '../../components/common/PageHeader'
 import ChartCard from '../../components/common/ChartCard'
 import Avatar from '../../components/common/Avatar'
 import StatusBadge from '../../components/common/StatusBadge'
@@ -19,8 +20,18 @@ import { ChartArea, ChartBar, ChartPie } from '../../components/charts/Recharts'
 import { CATEGORIES } from '../../data/categories'
 import { formatMoney } from '../../utils/format'
 
+const QUICK_ACTIONS = [
+  { label: 'Users', to: '/admin/users', icon: <FaUsers />, tone: '#1a56db', bg: '#eef4ff' },
+  { label: 'Services', to: '/admin/services', icon: <FaToolbox />, tone: '#0ca678', bg: '#e8faf3' },
+  { label: 'Bookings', to: '/admin/bookings', icon: <FaClipboardList />, tone: '#7c3aed', bg: '#f1ecfe' },
+  { label: 'Payments', to: '/admin/payments', icon: <FaMoneyBillWave />, tone: '#0aa2a0', bg: '#e6fbfa' },
+  { label: 'Reviews', to: '/admin/reviews', icon: <FaComments />, tone: '#f5a623', bg: '#fff7e6' },
+  { label: 'Reports', to: '/admin/reports', icon: <FaChartBar />, tone: '#d63384', bg: '#fdeef6' },
+]
+
 const AdminDashboardPage = () => {
   const dispatch = useDispatch()
+  const currentUser = useSelector(selectCurrentUser)
   const users = useSelector(selectAllUsers)
   const bookings = useSelector(selectBookings)
   const payments = useSelector(selectPayments)
@@ -159,18 +170,66 @@ const AdminDashboardPage = () => {
     toast(dispatch, `${u.name} marked ${verification}.`, verification === 'verified' ? 'success' : 'warning', 'Verification')
   }
 
+  const firstName = currentUser?.name?.split(' ')[0] || 'Admin'
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+
   return (
     <div>
-      <PageHeader
-        title="Admin Overview"
-        subtitle="Platform-wide monitoring, verification and compliance at a glance."
-        actions={
-          <>
-            <span className="badge badge-soft-brand d-inline-flex align-items-center gap-1"><FaShieldAlt /> Platform</span>
-            <Link to="/admin/reports" className="btn btn-brand btn-sm rounded-pill">Reports <FaArrowRight size={10} /></Link>
-          </>
-        }
-      />
+      <div className="admin-hero mb-4">
+        <span className="admin-hero-blob admin-hero-blob-1" />
+        <span className="admin-hero-blob admin-hero-blob-2" />
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-4 position-relative">
+          <div style={{ maxWidth: 580 }}>
+            <span className="admin-hero-kicker"><FaShieldAlt /> Admin Command Center</span>
+            <h2 className="admin-hero-title mt-2 mb-1">{greeting}, {firstName}</h2>
+            <p className="admin-hero-sub mb-3">
+              {todayLabel} · {pendingVerification.length} verification{pendingVerification.length === 1 ? '' : 's'} awaiting review
+              and {activeJobs.length} active job{activeJobs.length === 1 ? '' : 's'} live across the platform.
+            </p>
+            <div className="d-flex flex-wrap gap-2">
+              <Link to="/admin/users" className="btn btn-light btn-pill fw-semibold">
+                <FaUserClock className="me-1" size={11} /> Review verifications
+              </Link>
+              <Link to="/admin/reports" className="btn btn-white-outline btn-pill fw-semibold">
+                <FaChartLine className="me-1" size={11} /> View reports
+              </Link>
+              <Link to="/admin/reviews" className="btn btn-white-outline btn-pill fw-semibold">
+                <FaComments className="me-1" size={11} /> Disputes
+              </Link>
+            </div>
+          </div>
+          <div className="admin-hero-stats">
+            <div className="admin-hero-stat">
+              <span className="admin-hero-stat-label">Pending verif.</span>
+              <span className="admin-hero-stat-value">{pendingVerification.length}</span>
+            </div>
+            <div className="admin-hero-stat">
+              <span className="admin-hero-stat-label">Active jobs</span>
+              <span className="admin-hero-stat-value">{activeJobs.length}</span>
+            </div>
+            <div className="admin-hero-stat">
+              <span className="admin-hero-stat-label">Commission</span>
+              <span className="admin-hero-stat-value">{formatMoney(commission)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-quick-grid mb-4">
+        {QUICK_ACTIONS.map((q) => (
+          <Link key={q.to} to={q.to} className="admin-quick">
+            <span className="admin-quick-ico" style={{ background: q.bg, color: q.tone }}>{q.icon}</span>
+            <span className="admin-quick-label">{q.label}</span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="admin-section-head">
+        <h5><span className="si"><FaChartLine /></span> Platform overview</h5>
+        <span className="sub">Click a metric to drill into the underlying records</span>
+      </div>
 
       {/* KPI options — single attractive overview box */}
       <div className="row mb-4">
@@ -291,6 +350,11 @@ const AdminDashboardPage = () => {
         </div>
       </div>
 
+      <div className="admin-section-head">
+        <h5><span className="si"><FaChartLine /></span> Insights</h5>
+        <span className="sub">Revenue, booking volume and service mix</span>
+      </div>
+
       {/* Trend + status */}
       <div className="row g-4 mb-4">
         <div className="col-lg-8">
@@ -313,6 +377,11 @@ const AdminDashboardPage = () => {
         </div>
       </div>
 
+      <div className="admin-section-head">
+        <h5><span className="si"><FaShieldAlt /></span> Operations</h5>
+        <span className="sub">Category demand and verification queue</span>
+      </div>
+
       {/* Category + verification queue */}
       <div className="row g-4 mb-4">
         <div className="col-lg-7">
@@ -326,17 +395,17 @@ const AdminDashboardPage = () => {
           </ChartCard>
         </div>
         <div className="col-lg-5">
-          <div className="card card-plain h-100">
-            <div className="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
-              <h6 className="fw-bold mb-0">Verification Queue</h6>
-              <Link to="/admin/users" className="small">Manage <FaArrowRight size={10} /></Link>
+          <div className="admin-panel h-100">
+            <div className="admin-panel-head">
+              <h6 className="admin-panel-title"><span className="pi"><FaShieldAlt /></span> Verification Queue</h6>
+              <Link to="/admin/users" className="admin-panel-link">Manage <FaArrowRight size={10} /></Link>
             </div>
-            <div className="card-body pt-0" style={{ maxHeight: 320, overflowY: 'auto' }}>
+            <div className="admin-panel-body" style={{ maxHeight: 320, overflowY: 'auto' }}>
               {pendingVerification.length === 0 && (
                 <div className="text-muted text-center py-4">All verifications resolved.</div>
               )}
               {pendingVerification.slice(0, 7).map((u) => (
-                <div key={u.id} className="d-flex align-items-center gap-2 py-2 border-bottom">
+                <div key={u.id} className="admin-queue-item">
                   <Avatar name={u.name} id={u.id} size="sm" />
                   <div className="flex-grow-1">
                     <div className="fw-semibold small" style={{ color: 'var(--text)' }}>{u.name}</div>
@@ -351,16 +420,21 @@ const AdminDashboardPage = () => {
         </div>
       </div>
 
+      <div className="admin-section-head">
+        <h5><span className="si"><FaClipboardList /></span> Activity</h5>
+        <span className="sub">Latest bookings, top providers and popular services</span>
+      </div>
+
       {/* Recent bookings + top lists */}
       <div className="row g-4">
         <div className="col-lg-8">
-          <div className="card card-plain h-100">
-            <div className="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
-              <h6 className="fw-bold mb-0">Recent Bookings</h6>
-              <Link to="/admin/bookings" className="small">View all <FaArrowRight size={10} /></Link>
+          <div className="admin-panel h-100">
+            <div className="admin-panel-head">
+              <h6 className="admin-panel-title"><span className="pi"><FaClipboardList /></span> Recent Bookings</h6>
+              <Link to="/admin/bookings" className="admin-panel-link">View all <FaArrowRight size={10} /></Link>
             </div>
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table align-middle admin-table mb-0">
                 <thead className="small text-muted">
                   <tr><th className="ps-3">#</th><th>Customer</th><th>Service</th><th>Amount</th><th className="text-end pe-3">Status</th></tr>
                 </thead>
@@ -384,36 +458,44 @@ const AdminDashboardPage = () => {
         </div>
 
         <div className="col-lg-4">
-          <div className="card card-plain p-3 mb-4">
-            <h6 className="fw-bold mb-3"><FaMoneyBillWave className="text-primary me-1" /> Top Providers</h6>
-            {topProviders.map((p, i) => (
-              <div key={p.name} className="d-flex align-items-center gap-2 py-2 border-bottom">
-                <span className="badge bg-soft-brand">{i + 1}</span>
-                <Avatar name={p.name} size="sm" />
-                <div className="flex-grow-1">
-                  <div className="fw-semibold small" style={{ color: 'var(--text)' }}>{p.name}</div>
-                  <div className="text-muted small">{p.jobs} jobs</div>
+          <div className="admin-panel mb-4">
+            <div className="admin-panel-head">
+              <h6 className="admin-panel-title"><span className="pi"><FaMoneyBillWave /></span> Top Providers</h6>
+            </div>
+            <div className="admin-panel-body">
+              {topProviders.map((p, i) => (
+                <div key={p.name} className="admin-queue-item">
+                  <span className="admin-rank">{i + 1}</span>
+                  <Avatar name={p.name} size="sm" />
+                  <div className="flex-grow-1">
+                    <div className="fw-semibold small" style={{ color: 'var(--text)' }}>{p.name}</div>
+                    <div className="text-muted small">{p.jobs} jobs</div>
+                  </div>
+                  <span className="money small">{formatMoney(p.revenue)}</span>
                 </div>
-                <span className="money small">{formatMoney(p.revenue)}</span>
-              </div>
-            ))}
-            {topProviders.length === 0 && <div className="text-muted small">No completed jobs yet.</div>}
+              ))}
+              {topProviders.length === 0 && <div className="text-muted small">No completed jobs yet.</div>}
+            </div>
           </div>
 
-          <div className="card card-plain p-3">
-            <h6 className="fw-bold mb-3"><FaClipboardList className="text-primary me-1" /> Top Services</h6>
-            {topServices.map((s) => (
-              <div key={s.id} className="mb-3">
-                <div className="d-flex justify-content-between small mb-1">
-                  <span className="text-truncate" style={{ maxWidth: '78%' }}>{s.name}</span>
-                  <span className="text-muted">{s.count}</span>
+          <div className="admin-panel">
+            <div className="admin-panel-head">
+              <h6 className="admin-panel-title"><span className="pi"><FaClipboardList /></span> Top Services</h6>
+            </div>
+            <div className="admin-panel-body">
+              {topServices.map((s) => (
+                <div key={s.id} className="mb-3">
+                  <div className="d-flex justify-content-between small mb-1">
+                    <span className="text-truncate" style={{ maxWidth: '78%' }}>{s.name}</span>
+                    <span className="text-muted">{s.count}</span>
+                  </div>
+                  <div className="admin-progress">
+                    <span style={{ width: `${(s.count / maxServiceCount) * 100}%` }} />
+                  </div>
                 </div>
-                <div className="progress" style={{ height: 6 }}>
-                  <div className="progress-bar" role="progressbar" style={{ width: `${(s.count / maxServiceCount) * 100}%`, background: 'var(--brand)' }} aria-valuenow={s.count} aria-valuemin={0} aria-valuemax={maxServiceCount} />
-                </div>
-              </div>
-            ))}
-            {topServices.length === 0 && <div className="text-muted small">No service bookings yet.</div>}
+              ))}
+              {topServices.length === 0 && <div className="text-muted small">No service bookings yet.</div>}
+            </div>
           </div>
         </div>
       </div>

@@ -112,7 +112,7 @@ agencies[3].ownerId = agencies[3].id
 
 const admin = {
   id: 'admin1', name: 'System Admin', email: 'admin@example.com', phone: '+91 90000 00000',
-  password: 'admin123', role: 'admin', status: 'active', location: 'Delhi', joinedAt: daysAgo(700),
+  password: 'Admin@2026!', role: 'admin', status: 'active', location: 'Delhi', joinedAt: daysAgo(700),
 }
 
 export const initialUsers = [...customers, ...professionals, ...agencies, admin]
@@ -408,7 +408,6 @@ export const demoAccounts = [
   { role: 'customer', label: 'Customer', email: 'customer@example.com', password: 'customer123', name: 'Priya Sharma' },
   { role: 'professional', label: 'Professional', email: 'professional@example.com', password: 'professional123', name: 'Arjun Mehta' },
   { role: 'agency', label: 'Agency', email: 'agency@example.com', password: 'agency123', name: 'QuickFix Pros' },
-  { role: 'admin', label: 'Admin', email: 'admin@example.com', password: 'admin123', name: 'System Admin' },
 ].map((a) => ({ ...a, id: uid('demo') }))
 
 export const weatherSeed = null

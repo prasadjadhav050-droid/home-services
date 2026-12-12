@@ -60,6 +60,7 @@ const AdminBookingsPage = () => {
       <PageHeader
         title="Bookings"
         subtitle="Every booking placed on the platform, across all customers and providers."
+        icon={<FaClipboardList />}
         actions={
           <div className="input-group input-group-sm" style={{ maxWidth: 280 }}>
             <span className="input-group-text bg-white"><FaSearch className="text-muted" /></span>
@@ -97,6 +98,7 @@ const AdminBookingsPage = () => {
       ) : (
         <BookingTable
           bookings={filtered}
+          tableClassName="admin-table"
           getService={(id) => catalog.serviceById(id)}
           getProvider={(b) => catalog.providerNameForBooking(b)}
           actionsFor={(b) => (

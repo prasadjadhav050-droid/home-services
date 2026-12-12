@@ -117,6 +117,7 @@ const AdminReviewsPage = () => {
       <PageHeader
         title="Reviews & Disputes"
         subtitle="Moderate customer feedback and resolve booking disputes."
+        icon={<FaComments />}
         actions={search}
       />
 

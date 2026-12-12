@@ -52,14 +52,12 @@ const LoginPage = () => {
   const selectRole = (key) => {
     setRole(key)
     const demo = demoAccounts.find((d) => d.role === key)
-    if (demo) {
-      setValue('email', demo.email)
-      setValue('password', demo.password)
-    }
+    setValue('email', demo?.email || '')
+    setValue('password', demo?.password || '')
   }
 
   const onSubmit = async (data) => {
-    const res = await dispatch(login(data))
+    const res = await dispatch(login({ ...data, role }))
     if (res.meta.requestStatus === 'fulfilled') {
       navigate(from, { replace: true })
     }
@@ -159,10 +157,18 @@ const LoginPage = () => {
           </div>
 
           <hr className="my-4" />
-          <div className="text-center small text-muted mb-2">Demo one-click access</div>
-          <button type="button" className="btn btn-outline-primary w-100" disabled={loading} onClick={submitDemo}>
-            <FaCheckCircle className="me-1" /> Login as {active?.label} ({demo?.email})
-          </button>
+          {role === 'admin' ? (
+            <div className="alert alert-secondary py-2 small mb-0 text-center">
+              Admin access requires the administrator email and password. Demo sign-in is disabled.
+            </div>
+          ) : (
+            <>
+              <div className="text-center small text-muted mb-2">Demo one-click access</div>
+              <button type="button" className="btn btn-outline-primary w-100" disabled={loading} onClick={submitDemo}>
+                <FaCheckCircle className="me-1" /> Login as {active?.label} ({demo?.email})
+              </button>
+            </>
+          )}
 
           <div className="text-center mt-3 small">
             New here? <Link to="/register" className="fw-semibold text-decoration-none">Create an account</Link>

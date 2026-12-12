@@ -4,8 +4,19 @@ import { initialData } from '../../data/seed'
 
 export const USERS_KEY = 'users'
 
+const seedAdmin = initialData.users.find((u) => u.role === 'admin')
+
+const syncAdminCredentials = (list) => {
+  if (!Array.isArray(list)) return initialData.users
+  if (!seedAdmin) return list
+  if (!list.some((u) => u.role === 'admin')) return [...list, seedAdmin]
+  return list.map((u) =>
+    u.role === 'admin' ? { ...u, email: seedAdmin.email, password: seedAdmin.password } : u,
+  )
+}
+
 const initialState = {
-  list: loadState(USERS_KEY, initialData.users),
+  list: syncAdminCredentials(loadState(USERS_KEY, initialData.users)),
   loading: false,
   error: null,
 }

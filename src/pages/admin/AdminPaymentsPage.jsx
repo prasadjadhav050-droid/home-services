@@ -52,6 +52,7 @@ const AdminPaymentsPage = () => {
       <PageHeader
         title="Payments"
         subtitle="Track transactions, platform commission and provider payouts."
+        icon={<FaMoneyBillWave />}
         actions={
           <div className="input-group input-group-sm" style={{ maxWidth: 280 }}>
             <span className="input-group-text bg-white"><FaSearch className="text-muted" /></span>
@@ -73,8 +74,8 @@ const AdminPaymentsPage = () => {
         <div className="col-6 col-xl-3"><StatCard icon={<FaUndoAlt />} label="Refunded" value={formatMoney(refunded)} accent="#d63384" /></div>
       </div>
 
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-transparent border-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div className="admin-panel">
+        <div className="admin-panel-head flex-wrap gap-2">
           <ul className="nav nav-pills gap-1 flex-nowrap overflow-auto">
             {TABS.map((t) => (
               <li className="nav-item" key={t.key}>
@@ -89,7 +90,7 @@ const AdminPaymentsPage = () => {
           {filtered.length === 0 ? (
             <EmptyState title="No transactions found" message="Try a different tab or search term." />
           ) : (
-            <table className="table align-middle mb-0">
+            <table className="table align-middle admin-table mb-0">
               <thead>
                 <tr className="text-muted small text-uppercase">
                   <th className="ps-4">Transaction</th>

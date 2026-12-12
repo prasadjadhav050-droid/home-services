@@ -1,5 +1,25 @@
+import { FaShieldAlt } from 'react-icons/fa'
 import DashboardLayout from './DashboardLayout'
 import { useNotifications } from '../hooks/useNotifications'
+
+const adminBrand = (
+  <>
+    <span
+      className="stat-icon"
+      style={{
+        background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+        color: '#fff',
+        width: 34,
+        height: 34,
+        borderRadius: 10,
+        boxShadow: '0 6px 14px rgba(79,70,229,.42)',
+      }}
+    >
+      <FaShieldAlt />
+    </span>
+    <span>Admin<span style={{ color: '#a78bfa' }}>Console</span></span>
+  </>
+)
 
 const AdminLayout = () => {
   const { unread } = useNotifications()
@@ -28,7 +48,7 @@ const AdminLayout = () => {
       ],
     },
   ]
-  return <DashboardLayout items={items} />
+  return <DashboardLayout items={items} brand={adminBrand} />
 }
 
 export default AdminLayout

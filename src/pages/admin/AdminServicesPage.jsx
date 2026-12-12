@@ -61,6 +61,7 @@ const AdminServicesPage = () => {
       <PageHeader
         title="Services"
         subtitle="Monitor and curate every service offered across the platform."
+        icon={<FaTools />}
         actions={
           <div className="input-group input-group-sm" style={{ maxWidth: 280 }}>
             <span className="input-group-text bg-white"><FaSearch className="text-muted" /></span>
@@ -82,8 +83,8 @@ const AdminServicesPage = () => {
         <div className="col-6 col-xl-3"><StatCard icon={<FaStar />} label="Avg Rating" value={avgRating} accent="#f5a623" /></div>
       </div>
 
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-transparent border-0 py-3">
+      <div className="admin-panel">
+        <div className="admin-panel-head">
           <ul className="nav nav-pills gap-1 flex-nowrap overflow-auto">
             <li className="nav-item">
               <button type="button" className={`nav-link py-1 px-3 ${category === 'all' ? 'active' : 'text-muted'}`} onClick={() => setCategory('all')}>All</button>
@@ -100,7 +101,7 @@ const AdminServicesPage = () => {
           {filtered.length === 0 ? (
             <EmptyState title="No services found" message="Try a different category or search term." />
           ) : (
-            <table className="table align-middle mb-0">
+            <table className="table align-middle admin-table mb-0">
               <thead>
                 <tr className="text-muted small text-uppercase">
                   <th className="ps-4">Service</th>

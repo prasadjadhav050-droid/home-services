@@ -43,8 +43,8 @@ const statusMeta = (status) =>
 
 const StatCard = ({ title, value, icon, tone }) => (
   <div className="col-6 col-xl-3">
-    <div className="card border-0 shadow-sm h-100">
-      <div className="card-body d-flex align-items-center justify-content-between">
+    <div className="admin-panel h-100">
+      <div className="p-3 d-flex align-items-center justify-content-between">
         <div>
           <p className="small text-muted fw-semibold text-uppercase mb-1" style={{ fontSize: '.68rem', letterSpacing: '.04em' }}>{title}</p>
           <div className="fw-bold fs-5" style={{ color: 'var(--text)' }}>{value}</div>
@@ -111,8 +111,8 @@ const AdminUsersPage = () => {
         <StatCard title="Suspended" value={users.filter((u) => u.status === 'suspended').length} icon={<FaBan />} tone="220,53,69" />
       </div>
 
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-transparent border-0 py-3 d-flex flex-wrap gap-2 justify-content-between">
+      <div className="admin-panel">
+        <div className="admin-panel-head flex-wrap gap-2">
           <ul className="nav nav-pills gap-1">
             {ROLE_TABS.map((t) => (
               <li className="nav-item" key={t.key}>
@@ -145,7 +145,7 @@ const AdminUsersPage = () => {
           {filtered.length === 0 ? (
             <EmptyState title="No users found" message="Try adjusting your search or filters." />
           ) : (
-            <table className="table align-middle mb-0">
+            <table className="table align-middle admin-table mb-0">
               <thead>
                 <tr className="text-muted small text-uppercase">
                   <th className="ps-4">User</th>

@@ -4,39 +4,54 @@ import { demoAccounts } from '../../data/seed'
 
 export const AUTH_KEY = 'auth'
 
+const ADMIN_TOKEN_PREFIX = 'adm2'
+
 const persisted = loadState(AUTH_KEY, { currentUser: null, token: null })
+const staleAdminSession =
+  persisted?.currentUser?.role === 'admin' &&
+  !String(persisted.token || '').startsWith(ADMIN_TOKEN_PREFIX)
 
 const initialState = {
-  currentUser: persisted?.currentUser ?? null,
-  token: persisted?.token ?? null,
+  currentUser: staleAdminSession ? null : persisted?.currentUser ?? null,
+  token: staleAdminSession ? null : persisted?.token ?? null,
   loading: false,
   error: null,
 }
 
+const sessionToken = (role) => uid(role === 'admin' ? ADMIN_TOKEN_PREFIX : 'tok')
+
 export const login = createAsyncThunk(
   'auth/login',
-  async ({ email, password, city }, { getState, rejectWithValue, dispatch }) => {
+  async ({ email, password, city, role }, { getState, rejectWithValue, dispatch }) => {
     const users = getState().users.list
     const user = users.find(
       (u) => u.email?.toLowerCase() === String(email).toLowerCase() && u.password === password,
     )
     if (!user) return rejectWithValue('Invalid email or password.')
+    if (role && user.role !== role) {
+      return rejectWithValue('These credentials do not belong to the selected account type.')
+    }
     if (user.status === 'suspended') return rejectWithValue('Your account has been suspended. Contact support.')
     if (city) {
       dispatch({ type: 'users/updateUser', payload: { id: user.id, location: city } })
-      return { user: { ...user, location: city }, token: uid('tok') }
+      return { user: { ...user, location: city }, token: sessionToken(user.role) }
     }
-    return { user, token: uid('tok') }
+    return { user, token: sessionToken(user.role) }
   },
 )
 
 export const loginDemo = createAsyncThunk(
   'auth/loginDemo',
-  async (role, { getState }) => {
-    const email = demoAccounts.find((d) => d.role === role)?.email
+  async (role, { getState, rejectWithValue }) => {
+    if (role === 'admin') {
+      return rejectWithValue('Admin sign-in requires a valid email and password.')
+    }
+    const demo = demoAccounts.find((d) => d.role === role)
+    if (!demo) return rejectWithValue('Demo access is not available for this account type.')
     const users = getState().users.list
-    const user = users.find((u) => u.email === email) ?? getState().users.list[0]
-    return { user, token: uid('tok') }
+    const user = users.find((u) => u.email?.toLowerCase() === demo.email.toLowerCase())
+    if (!user) return rejectWithValue('Demo account not found.')
+    return { user, token: sessionToken(user.role) }
   },
 )
 
@@ -151,6 +166,7 @@ export const authSlice = createSlice({
         s.currentUser = a.payload.user
         s.token = a.payload.token
       })
+      .addCase(loginDemo.rejected, (s, a) => { s.loading = false; s.error = a.payload })
       .addCase(registerUser.pending, (s) => { s.loading = true; s.error = null })
       .addCase(registerUser.fulfilled, (s, a) => {
         s.loading = false
